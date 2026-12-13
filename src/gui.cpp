@@ -319,6 +319,27 @@ void term_draw_widgets(const Window& w) {
                         Color::Black, Color::White);
             break;
         }
+        case WidgetKind::TextArea: {
+            w.draw_frame(r, Color::Gray);
+            w.draw_rect(Rect{r.x + 1, r.y + 1, r.w - 2, r.h - 2},
+                        Color::White);
+            if (wd.document()) {
+                office::Document* doc = wd.document();
+                const usize rows = static_cast<usize>(r.h - 2 > 0 ? r.h - 2 : 1);
+                for (usize i = 0; i < rows; ++i) {
+                    w.draw_text(r.x + 2, r.y + 1 + static_cast<i32>(i),
+                                doc->line(wd.scroll_row() + i), Color::Black,
+                                Color::White);
+                }
+            }
+            break;
+        }
+        case WidgetKind::StatusBar: {
+            w.draw_rect(r, Color::Navy);
+            w.draw_text(r.x + 2, r.y + r.h / 2, wd.text(),
+                        Color::White, Color::Navy);
+            break;
+        }
         case WidgetKind::Label:
         default:
             w.draw_text(r.x, r.y, wd.text(), Color::White);
@@ -339,6 +360,93 @@ void term_draw_menu_bar(const Window& w) {
 }
 
 } // namespace
+
+// ---------------------------------------------------------------------------
+// Editor helpers
+// ---------------------------------------------------------------------------
+
+namespace {
+
+usize caret_cols(const office::Document* doc, usize row) {
+    usize n = 0;
+    const char* l = doc->line(row);
+    while (l[n]) ++n;
+    return n;
+}
+
+} // namespace
+
+void draw_text_area(Window& window, Widget& area) {
+    if (!area.document()) return;
+    const Rect& r = area.rect();
+    window.draw_rect(Rect{r.x + 1, r.y + 1, r.w - 2, r.h - 2}, Color::White);
+    const usize rows = static_cast<usize>(r.h - 2 > 0 ? r.h - 2 : 1);
+    for (usize i = 0; i < rows; ++i) {
+        window.draw_text(r.x + 2, r.y + 1 + static_cast<i32>(i),
+                         area.document()->line(area.scroll_row() + i),
+                         Color::Black, Color::White);
+    }
+}
+
+void draw_status_bar(Window& window, Widget& bar,
+                     const char* const* segments, usize count) {
+    const Rect& r = bar.rect();
+    window.draw_rect(r, Color::Navy);
+    // text() | seg0 | seg1 ...
+    i32 x = r.x + 2;
+    const i32 y = r.y + r.h / 2;
+    window.draw_text(x, y, bar.text(), Color::White, Color::Navy);
+    usize n = 0;
+    while (bar.text()[n]) ++n;
+    x += static_cast<i32>(n);
+    for (usize i = 0; i < count; ++i) {
+        window.draw_text(x, y, " | ", Color::Silver, Color::Navy);
+        x += 3;
+        window.draw_text(x, y, segments[i], Color::White, Color::Navy);
+        n = 0;
+        while (segments[i][n]) ++n;
+        x += static_cast<i32>(n);
+    }
+}
+
+bool text_area_key(Window& window, Widget& area, i32 key, char ch) {
+    office::Document* doc = area.document();
+    if (!doc) return false;
+
+    usize caret_row = area.caret_row();
+    usize caret_col = area.caret_col();
+
+    bool changed = false;
+    if (key == Key::Enter) {
+        changed = doc->split_line(caret_row, caret_col);
+        if (changed) { ++caret_row; caret_col = 0; }
+    } else if (key == Key::Backspace) {
+        if (caret_col > 0) {
+            changed = doc->delete_chars(caret_row, caret_col - 1, 1);
+            if (changed) --caret_col;
+        } else if (caret_row > 0) {
+            caret_col = caret_cols(doc, caret_row - 1);
+            changed = doc->join_line(caret_row - 1);
+            if (changed) --caret_row;
+        }
+    } else if (key >= 32 && ch != 0) {
+        char one[2] = {ch, 0};
+        changed = doc->insert_text(caret_row, caret_col, one);
+        if (changed) ++caret_col;
+    }
+    if (changed) {
+        area.set_caret(caret_row, caret_col);
+        // Keep the caret row visible.
+        if (caret_row < area.scroll_row()) area.set_scroll_row(caret_row);
+        const Rect& r = area.rect();
+        const usize rows = static_cast<usize>(r.h - 2 > 0 ? r.h - 2 : 1);
+        if (caret_row >= area.scroll_row() + rows) {
+            area.set_scroll_row(caret_row - rows + 1);
+        }
+        draw_text_area(window, area);
+    }
+    return changed;
+}
 
 void Window::present() {
 #if !defined(ZANOP_KERNEL_TARGET)

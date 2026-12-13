@@ -16,4 +16,5 @@
 #include "zanop/fs.hpp"
 #include "zanop/process.hpp"
 #include "zanop/app.hpp"
+#include "zanop/office.hpp"
 #include "zanop/gui.hpp"

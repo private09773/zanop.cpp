@@ -51,13 +51,17 @@ include/zanop/fs.hpp       filesystem API
 include/zanop/process.hpp  system/process info
 include/zanop/app.hpp      ZANOP_APP + console
 include/zanop/gui.hpp      ZDOS GUI toolkit
+include/zanop/office.hpp   Office-suite document model
 src/syscall.cpp            syscall entry point
 src/host_shim.cpp          POSIX host shim (host builds only)
 src/gui.cpp                GUI implementation: Barks + terminal renderers
+src/office.cpp             Document model implementation
 src/fs.cpp, src/process.cpp, src/console.cpp, src/errno.cpp
 examples/hello.cpp         smallest app
 examples/lister.cpp        fs listing
 examples/gui_demo.cpp      GUI: menus, buttons, checkbox, text field
+examples/writer.cpp        Office-suite: Writer mini word processor
+tests/test_office.cpp      Document model functional tests
 main.cpp                   zanop-demo self-check app
 ```
 

@@ -18,6 +18,7 @@
 
 #include "types.hpp"
 #include "syscall.hpp"
+#include "office.hpp"
 
 namespace zanop {
 namespace gui {
@@ -135,6 +136,8 @@ enum class WidgetKind : u8 {
     Button,
     CheckBox,
     TextInput,
+    TextArea,    // multi-line editor bound to an office::Document
+    StatusBar,   // bottom info strip (segments drawn left to right)
 };
 
 class Widget {
@@ -149,11 +152,19 @@ public:
     u32 command_id() const { return command_id_; }
     bool checked() const { return checked_; }
     bool enabled() const { return enabled_; }
+    office::Document* document() const { return doc_; }
+    usize scroll_row() const { return scroll_row_; }
 
     void set_text(const char* text) { text_ = text; }
     void set_checked(bool on) { checked_ = on; }
     void set_enabled(bool on) { enabled_ = on; }
     void set_rect(const Rect& r) { rect_ = r; }
+    // TextArea: bind the document it renders and edits.
+    void set_document(office::Document* doc) { doc_ = doc; }
+    void set_scroll_row(usize row) { scroll_row_ = row; }
+    usize caret_row() const { return caret_row_; }
+    usize caret_col() const { return caret_col_; }
+    void set_caret(usize row, usize col) { caret_row_ = row; caret_col_ = col; }
 
 private:
     WidgetKind kind_ = WidgetKind::Label;
@@ -162,6 +173,10 @@ private:
     u32 command_id_ = 0;
     bool checked_ = false;
     bool enabled_ = true;
+    office::Document* doc_ = nullptr; // TextArea payload (borrowed)
+    usize scroll_row_ = 0;            // TextArea first visible line
+    usize caret_row_ = 0;             // TextArea caret
+    usize caret_col_ = 0;
 };
 
 // ---------------------------------------------------------------------------
@@ -231,6 +246,24 @@ private:
     MenuBar menu_bar_{};
     usize focused_widget_ = 0;
 };
+
+// ---------------------------------------------------------------------------
+// Editor helpers (office-suite glue on top of widgets)
+// ---------------------------------------------------------------------------
+
+// Render a TextArea widget from its bound document, honouring
+// scroll_row(). Call after editing, before present().
+void draw_text_area(Window& window, Widget& area);
+
+// Render a StatusBar: draws widget text() plus `segments` of extra
+// text left-to-right, separated by " | ".
+void draw_status_bar(Window& window, Widget& bar,
+                     const char* const* segments, usize count);
+
+// Insert one character into the focused TextArea at the caret,
+// handling Enter (split) and Backspace (delete/join). Returns true if
+// the document changed.
+bool text_area_key(Window& window, Widget& area, i32 key, char ch);
 
 // ---------------------------------------------------------------------------
 // Application-level helpers

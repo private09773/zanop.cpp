@@ -24,6 +24,7 @@ add_library(zanop STATIC
     src/process.cpp
     src/console.cpp
     src/gui.cpp
+    src/office.cpp
 )
 add_library(Zanop::zanop ALIAS zanop)
 
@@ -49,7 +50,7 @@ target_link_libraries(zanop-demo PRIVATE zanop)
 # Optional example apps.
 option(ZANOP_BUILD_EXAMPLES "Build the example apps" ON)
 if(ZANOP_BUILD_EXAMPLES)
-    foreach(example hello lister gui_demo)
+    foreach(example hello lister gui_demo writer)
         add_executable(${example} examples/${example}.cpp)
         target_link_libraries(${example} PRIVATE zanop)
     endforeach()

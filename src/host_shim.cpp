@@ -19,6 +19,18 @@ constexpr long SYS_brk = 12, SYS_getpid = 39, SYS_getuid = 102, SYS_getgid = 104
 constexpr long SYS_getppid = 110, SYS_getdents64 = 217, SYS_getcwd = 79, SYS_chdir = 80;
 constexpr long SYS_mkdir = 83, SYS_rmdir = 84, SYS_unlink = 87, SYS_uname = 63;
 
+// Zanop open_flags bits (kernel semantics, see zanop/syscall.hpp) ->
+// Linux O_* bits. The Zanop kernel implements the Zanop bits natively;
+// the host shim must translate.
+long translate_open_flags(unsigned long long zflags) {
+    long out = 0;
+    if (zflags & 1) out |= 01 /*O_WRONLY*/;        // WRITE_ONLY
+    if (zflags & 2) out |= 0100 /*O_CREAT*/;       // CREATE
+    if (zflags & 4) out |= 01000 /*O_TRUNC*/;      // TRUNCATE
+    if (zflags & 8) out |= 02000 /*O_APPEND*/;     // APPEND
+    return out;
+}
+
 } // namespace
 
 extern "C" long Syscall_posix_invoke(unsigned long long n,
@@ -29,7 +41,7 @@ extern "C" long Syscall_posix_invoke(unsigned long long n,
     switch (static_cast<long>(n)) {
     case 0: return syscall(SYS_read, (long)a1, (long)a2, (long)a3);                    // READ
     case 1: return syscall(SYS_write, (long)a1, (long)a2, (long)a3);                   // WRITE
-    case 2: return syscall(SYS_open, (long)a1, (long)a2, 0644);                        // OPEN
+    case 2: return syscall(SYS_open, (long)a1, translate_open_flags(a2), 0644);        // OPEN
     case 3: return syscall(SYS_close, (long)a1);                                       // CLOSE
     case 4: return syscall(SYS_stat, (long)a1, (long)a2);                              // STAT
     case 8: return syscall(SYS_lseek, (long)a1, (long)a2, (long)a3);                   // LSEEK

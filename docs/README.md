@@ -23,6 +23,7 @@ under the GNU GPLv3-or-later (see `COPYING`).
 | 7   | [07-gui-cookbook.md](07-gui-cookbook.md)           | Complete GUI recipes and patterns                      |
 | 8   | [08-syscall-reference.md](08-syscall-reference.md) | The raw syscall layer and GUI protocol numbers         |
 | 9   | [09-appendix.md](09-appendix.md)                   | Limit constants, colour table, licence notes           |
+| 10  | [10-office.md](10-office.md)                       | Office-suite: Document model, editor widgets, Writer   |
 
 ## At a glance: the SDK modules
 
@@ -34,7 +35,8 @@ zanop.hpp
 ├── fs.hpp        files, directories, volume info
 ├── process.hpp   uname/pid/uid style system queries
 ├── app.hpp       ZANOP_APP entry point + console I/O
-└── gui.hpp       ZDOS GUI: windows, buttons, menus, widgets, events
+├── gui.hpp       ZDOS GUI: windows, buttons, menus, widgets, events
+└── office.hpp    Office-suite: Document model, clipboard, editor glue
 ```
 
 ## The golden rule of a Zanop app
