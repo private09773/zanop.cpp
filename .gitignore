@@ -1,0 +1,8 @@
+# IDE Files & Agents
+.codegpt_game.json
+.vscode/
+.idea/
+*.swp
+
+# Build Objects
+*.o

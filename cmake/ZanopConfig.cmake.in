@@ -1,0 +1,3 @@
+// CMake helper script: reports the SDK's include directories to
+// find_package(Zanop) consumers.
+set(ZANOP_INCLUDE_DIRS "${CMAKE_CURRENT_LIST_DIR}/../../include")

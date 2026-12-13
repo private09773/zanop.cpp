@@ -1,0 +1,20 @@
+Zanop.cpp
+========
+
+Zanop.cpp is a SDK library for Zanop OS, this library can be used to
+build apps for Zanop Desktop OS or any future variants of Zanop OS, this
+library can also be used for community made distributions but it is
+highly recommended to use this ONLY for the official Zanop 
+distributions.
+
+For other distributions that are not based on Barks GUI, we recommend
+to use this SDK for TUI (Text User Interface) apps because if you use
+a variant or a custom GUI, we are not responsible if your app is 
+incompatible for your distribution.
+
+License & Documentation
+=======================
+
+Official documentation is provided at https://wiki.zanop-technologies.cc.cd
+and licensed under CC BY-NC-SA 4.0 International. This SDK is licensed
+under the GNU GPLv3-or-later which you can check out at COPYING. 
